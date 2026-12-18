@@ -1,9 +1,23 @@
 // The manifest omits start_url so installation uses the current URL, including its query.
 const params = new URLSearchParams(location.search);
 const fields = ['MECARD:N:McCarthy,Ethan'];
+const website = document.querySelector('section a');
 for (const key of ['TEL', 'EMAIL']) {
-  const value = (params.get(key) ?? params.get(key.toLowerCase()) ?? '').trim();
-  if (value) fields.push(key + ':' + value.replace(/[\r\n]/g, '').replace(/[\\;:,"]/g, '\\$&'));
+  const value = (params.get(key) ?? params.get(key.toLowerCase()) ?? '').replace(/[\r\n]/g, '').trim();
+  if (!value) continue;
+  fields.push(key + ':' + value.replace(/[\\;:,"]/g, '\\$&'));
+
+  const link = document.createElement('a');
+  link.className = 'contact';
+  link.textContent = value;
+  if (key === 'TEL') {
+    link.href = 'tel:' + value.replace(/[\s().-]/g, '');
+    link.textContent = value.replace(/^\+?1(\d{3})(\d{3})(\d{4})$/, '+1 ($1) $2-$3');
+  } else {
+    link.href = 'mailto:' + encodeURIComponent(value).replace(/%40/g, '@');
+  }
+  link.prepend(document.getElementById(key).content.cloneNode(true));
+  website.before(link);
 }
 fields.push('URL:https://ethmcc.github.io', 'NOTE:Software Engineer');
 
