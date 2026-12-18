@@ -31,17 +31,19 @@ try {
 
 // Keep Vite previews live and free of offline caches.
 if (!document.querySelector('script[src="/@vite/client"]')) {
-  const status = document.createElement('div');
-  status.setAttribute('role', 'status');
-  status.className = 'offline-status';
-  document.body.append(status);
+  function showOfflineError(message) {
+    const status = document.createElement('div');
+    status.setAttribute('role', 'status');
+    status.className = 'offline-status';
+    status.textContent = message;
+    document.body.append(status);
+  }
 
   async function prepareOffline() {
     if (!window.isSecureContext || !('serviceWorker' in navigator)) {
-      status.textContent = 'Offline setup requires HTTPS in Safari';
+      showOfflineError('Offline setup requires HTTPS in Safari');
       return;
     }
-    status.textContent = 'Saving for offline use…';
     const registration = await navigator.serviceWorker.register('./sw.js');
     const worker = registration.installing;
     if (worker) {
@@ -58,16 +60,11 @@ if (!document.querySelector('script[src="/@vite/client"]')) {
     const channel = new MessageChannel();
     channel.port1.onmessage = ({data}) => {
       channel.port1.close();
-      if (!data) {
-        status.textContent = 'Offline files missing. Reconnect and reload.';
-        return;
-      }
-      status.textContent = '✓ Ready offline';
-      setTimeout(() => status.remove(), 4000);
+      if (!data) showOfflineError('Offline files missing. Reconnect and reload.');
     };
     active.postMessage('verify', [channel.port2]);
   }
   prepareOffline().catch(() => {
-    status.textContent = 'Offline setup failed. Reconnect and reload.';
+    showOfflineError('Offline setup failed. Reconnect and reload.');
   });
 }

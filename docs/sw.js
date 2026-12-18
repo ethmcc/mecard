@@ -1,7 +1,7 @@
 // Bump the version whenever the static card files change.
 const home = self.registration.scope;
 const prefix = 'ethan-card:' + home + ':';
-const cacheName = prefix + 'f06e4d258988a5ea';
+const cacheName = prefix + 'a628a1324aec9ef5';
 const files = ["index.html","card.css","card.js","qrcode.js","portrait.jpg","apple-touch-icon-120.png","apple-touch-icon-152.png","apple-touch-icon-167.png","apple-touch-icon.png","icon-512.png","icon-192.png","manifest.webmanifest"];
 const urls = files.map(file => home + file);
 
