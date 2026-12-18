@@ -8,16 +8,16 @@ const files = [
 ];
 const worker = readFileSync('sw.js', 'utf8');
 const hash = createHash('sha256').update(worker);
-mkdirSync('dist', { recursive: true });
+mkdirSync('docs', { recursive: true });
 for (const file of files) {
   const data = readFileSync(file);
   hash.update(file).update(data);
-  writeFileSync('dist/' + file, data);
+  writeFileSync('docs/' + file, data);
 }
 
 // Refresh the offline cache whenever a deployed asset changes.
 const version = hash.digest('hex').slice(0, 16);
-writeFileSync('dist/sw.js', worker
+writeFileSync('docs/sw.js', worker
   .replace(/^const cacheName = .*$/m, `const cacheName = prefix + '${version}';`)
   .replace(/^const files = .*$/m, `const files = ${JSON.stringify(files)};`));
-writeFileSync('dist/.nojekyll', '');
+writeFileSync('docs/.nojekyll', '');
