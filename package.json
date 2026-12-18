@@ -1,0 +1,12 @@
+{
+  "name": "mecard",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "dev:host": "vite --host",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}

@@ -1,0 +1,73 @@
+// The manifest omits start_url so installation uses the current URL, including its query.
+const params = new URLSearchParams(location.search);
+const fields = ['MECARD:N:McCarthy,Ethan'];
+for (const key of ['TEL', 'EMAIL']) {
+  const value = (params.get(key) ?? params.get(key.toLowerCase()) ?? '').trim();
+  if (value) fields.push(key + ':' + value.replace(/[\r\n]/g, '').replace(/[\\;:,"]/g, '\\$&'));
+}
+fields.push('URL:https://ethmcc.github.io', 'NOTE:Software Engineer');
+
+const canvas = document.querySelector('canvas');
+try {
+  qrcode.stringToBytes = s => Array.from(new TextEncoder().encode(s));
+  const qr = qrcode(0, 'M');
+  qr.addData(fields.join(';') + ';;');
+  qr.make();
+  const size = qr.getModuleCount();
+  const scale = 12;
+  canvas.width = canvas.height = (size + 8) * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#091f21';
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (qr.isDark(y, x)) ctx.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+    }
+  }
+} catch {
+  canvas.parentElement.textContent = 'Unable to encode contact details.';
+}
+
+// Keep Vite previews live and free of offline caches.
+if (!document.querySelector('script[src="/@vite/client"]')) {
+  const status = document.createElement('div');
+  status.setAttribute('role', 'status');
+  status.className = 'offline-status';
+  document.body.append(status);
+
+  async function prepareOffline() {
+    if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+      status.textContent = 'Offline setup requires HTTPS in Safari';
+      return;
+    }
+    status.textContent = 'Saving for offline use…';
+    const registration = await navigator.serviceWorker.register('./sw.js');
+    const worker = registration.installing;
+    if (worker) {
+      await new Promise((resolve, reject) => {
+        function check() {
+          if (worker.state === 'activated') resolve();
+          if (worker.state === 'redundant') reject(new Error('Installation failed'));
+        }
+        worker.addEventListener('statechange', check);
+        check();
+      });
+    }
+    const { active } = await navigator.serviceWorker.ready;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = ({data}) => {
+      channel.port1.close();
+      if (!data) {
+        status.textContent = 'Offline files missing. Reconnect and reload.';
+        return;
+      }
+      status.textContent = '✓ Ready offline';
+      setTimeout(() => status.remove(), 4000);
+    };
+    active.postMessage('verify', [channel.port2]);
+  }
+  prepareOffline().catch(() => {
+    status.textContent = 'Offline setup failed. Reconnect and reload.';
+  });
+}
