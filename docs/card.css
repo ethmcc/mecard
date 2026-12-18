@@ -69,7 +69,6 @@ a svg {
 }
 figure { margin:0 0 0 auto; text-align:center; position:relative }
 canvas { display:block; width:21cqw; height:auto; border-radius:1.4cqw; image-rendering:pixelated }
-figcaption { position:absolute; width:100%; top:107%; font-size:1.18cqw; letter-spacing:.21em; text-transform:uppercase; font-weight:500; color:#d1dfda }
 @media (orientation:portrait), (max-aspect-ratio: 6/5) {
   main {
     width:min(100%,540px);
@@ -90,7 +89,6 @@ figcaption { position:absolute; width:100%; top:107%; font-size:1.18cqw; letter-
   p { margin-bottom:1.4svh }
   figure { margin:0 }
   canvas { width:min(52cqw,27svh); border-radius:3cqw }
-  figcaption { position:static; margin-top:1.4svh; font-size:min(3cqw,1.65svh) }
 }
 @media (max-width:540px), (max-height:540px) {
   body { padding:0; background:#102d30 }
@@ -98,13 +96,17 @@ figcaption { position:absolute; width:100%; top:107%; font-size:1.18cqw; letter-
   main::after { border:0 }
 }
 @media (orientation:portrait) and (max-width:540px) {
-  main { padding-bottom:max(3svh,env(safe-area-inset-bottom)); min-height:100svh }
+  main {
+    --qr-lift: min(6px, .75svh);
+    padding-bottom:calc(max(24px, env(safe-area-inset-bottom)) + var(--qr-lift));
+    min-height:100svh;
+  }
+  figure { margin-top:calc(-1 * var(--qr-lift)) }
 }
 @media (min-aspect-ratio: 6/5) and (max-height:540px) {
   main { width:100%; min-height:100svh; aspect-ratio:auto; padding-right:max(5%,env(safe-area-inset-right)) }
   section { font-size:2.24cqw }
   canvas { width:24cqw }
-  figcaption { font-size:1.45cqw }
 }
 .offline-status {
   position:fixed;
@@ -141,3 +143,13 @@ figcaption { position:absolute; width:100%; top:107%; font-size:1.18cqw; letter-
 @media (orientation:portrait) and (max-height:700px) {
   main:has(.contact) canvas { width:24svh }
 }
+
+.qr-toggle {
+  display:block;
+  background:none;
+  padding:0;
+  border:0;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.qr-toggle:focus-visible { outline:2px solid #f3cd95; outline-offset:4px }

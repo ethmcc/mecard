@@ -31,16 +31,22 @@ try {
   const scale = 12;
   canvas.width = canvas.height = (size + 8) * scale;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#091f21';
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (qr.isDark(y, x)) ctx.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+  const toggle = canvas.parentElement;
+  function drawCode(monochrome) {
+    toggle.setAttribute('aria-pressed', String(monochrome));
+    ctx.fillStyle = monochrome ? '#fff' : '#fff0d6';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = monochrome ? '#000' : '#103c3d';
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (qr.isDark(y, x)) ctx.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+      }
     }
   }
+  drawCode(false);
+  toggle.addEventListener('click', () => drawCode(toggle.getAttribute('aria-pressed') !== 'true'));
 } catch {
-  canvas.parentElement.textContent = 'Unable to encode contact details.';
+  canvas.closest('figure').textContent = 'Unable to encode contact details.';
 }
 
 // Keep Vite previews live and free of offline caches.
