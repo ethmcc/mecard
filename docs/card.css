@@ -68,7 +68,7 @@ a svg {
   opacity:.8;
 }
 figure { margin:0 0 0 auto; text-align:center; position:relative }
-canvas { display:block; width:21cqw; height:auto; border-radius:1.4cqw; image-rendering:pixelated }
+canvas { display:block; width:21cqw; height:auto; clip-path:url(#qr-squircle); image-rendering:pixelated }
 @media (orientation:portrait), (max-aspect-ratio: 6/5) {
   main {
     width:min(100%,540px);
@@ -88,7 +88,7 @@ canvas { display:block; width:21cqw; height:auto; border-radius:1.4cqw; image-re
   .rule { margin:2svh auto; width:11cqw }
   p { margin-bottom:1.4svh }
   figure { margin:0 }
-  canvas { width:min(52cqw,27svh); border-radius:3cqw }
+  canvas { width:min(52cqw,27svh) }
 }
 @media (max-width:540px), (max-height:540px) {
   body { padding:0; background:#102d30 }
