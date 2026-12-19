@@ -62,3 +62,4 @@ mkdirSync(docsDirectory, { recursive: true });
 for (const file of [...assets.keys(), 'sw.js']) {
   copyFileSync(outputDirectory + file, docsDirectory + file);
 }
+writeFileSync(docsDirectory + '.nojekyll', '', { flag: 'a' });
