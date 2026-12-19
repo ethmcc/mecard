@@ -9,7 +9,7 @@ importers:
   .:
     devDependencies:
       offline-shell:
-        specifier: 0.0.1-alpha.0
+        specifier: latest
         version: 0.0.1-alpha.0
       playwright:
         specifier: 1.58.2
