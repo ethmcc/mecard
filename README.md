@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-The build writes the deployable site, including its generated service worker, to `dist/`. Serve that directory over HTTPS or localhost to enable offline support. To update the published site, sync the contents of `dist/` into `docs/`.
+The build writes the deployable site, including its generated service worker, to `dist/` and copies the generated files into `docs/` for publication. Serve either directory over HTTPS or localhost to enable offline support.
 
 ## Development and tests
 

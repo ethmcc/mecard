@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build, minifySync } from 'vite';
 import { generateWorker } from 'offline-shell';
@@ -56,3 +56,9 @@ await generateWorker({
   navigation: { shell: 'index.html', ignoreSearch: true },
   activation: 'immediate'
 });
+
+const docsDirectory = fileURLToPath(new URL('./docs/', import.meta.url));
+mkdirSync(docsDirectory, { recursive: true });
+for (const file of [...assets.keys(), 'sw.js']) {
+  copyFileSync(outputDirectory + file, docsDirectory + file);
+}
