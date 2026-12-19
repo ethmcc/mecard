@@ -1,6 +1,10 @@
-import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { minifySync } from 'vite';
+import { fileURLToPath } from 'node:url';
+import { build, minifySync } from 'vite';
+import { generateWorker } from 'offline-shell';
+
+process.chdir(fileURLToPath(new URL('.', import.meta.url)));
+const outputDirectory = fileURLToPath(new URL('./dist/', import.meta.url));
 
 const files = [
   'card.css', 'portrait.jpg',
@@ -24,23 +28,31 @@ const html = readFileSync('index.html', 'utf8');
 const scriptTags = scripts.map(file => `<script defer src="${file}"></script>`).join('\n');
 if (!html.includes(scriptTags)) throw new Error('Could not find the page scripts in index.html');
 
+const offlineBuild = await build({
+  configFile: false,
+  logLevel: 'error',
+  build: {
+    write: false,
+    minify: false,
+    lib: { entry: 'offline-entry.js', name: 'MeCardOffline', formats: ['iife'] }
+  }
+});
+const outputs = Array.isArray(offlineBuild) ? offlineBuild : [offlineBuild];
+const chunks = outputs.flatMap(output => output.output.filter(item => item.type === 'chunk'));
+if (chunks.length !== 1) throw new Error('Expected one classic offline helper bundle');
+
 const assets = new Map(files.map(file => [file, readFileSync(file)]));
 assets.set('index.html', html.replace(scriptTags, `<script defer src="${bundle}"></script>`));
-const source = scripts.map(file => readFileSync(file, 'utf8')).join('\n;\n');
+const source = [...scripts.map(file => readFileSync(file, 'utf8')), chunks[0].code].join('\n;\n');
 assets.set(bundle, minifyScript(bundle, source));
 
-const worker = readFileSync('sw.js', 'utf8');
-const hash = createHash('sha256').update(worker);
-for (const [file, data] of assets) hash.update(file).update(data);
+mkdirSync(outputDirectory, { recursive: true });
+for (const [file, data] of assets) writeFileSync(outputDirectory + file, data);
+for (const file of [...scripts, 'offline-entry.js']) rmSync(outputDirectory + file, { force: true });
 
-// Refresh the offline cache whenever a deployed asset changes.
-const version = hash.digest('hex').slice(0, 16);
-const deployedWorker = minifyScript('sw.js', worker
-  .replace(/^const cacheName = .*$/m, `const cacheName = prefix + '${version}';`)
-  .replace(/^const files = .*$/m, `const files = ${JSON.stringify([...assets.keys()])};`));
-
-mkdirSync('docs', { recursive: true });
-for (const [file, data] of assets) writeFileSync('docs/' + file, data);
-writeFileSync('docs/sw.js', deployedWorker);
-writeFileSync('docs/.nojekyll', '');
-for (const file of scripts) rmSync('docs/' + file, { force: true });
+await generateWorker({
+  directory: outputDirectory,
+  files: [...assets.keys()],
+  navigation: { shell: 'index.html', ignoreSearch: true },
+  activation: 'immediate'
+});

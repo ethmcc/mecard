@@ -1,12 +1,17 @@
 {
-  "name": "mecard",
+  "name": "@offline-shell/ethmcc-mecard",
+  "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "dev:host": "vite --host",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "pnpm run build && node --test test/*.test.mjs"
   },
   "devDependencies": {
+    "offline-shell": "0.0.1-alpha.0",
+    "playwright": "1.58.2",
     "vite": "^8.4.2"
   }
 }
